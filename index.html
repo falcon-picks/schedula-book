@@ -53,12 +53,12 @@ h2{font-size:21px;margin:22px 4px 12px}
 .days::-webkit-scrollbar{display:none}
 .day{flex:none;width:64px;padding:11px 0;text-align:center;cursor:pointer;scroll-snap-align:start;transition:all .25s}
 .day small{display:block;color:var(--sub);font-size:12px}.day b{font-size:21px}.day i{display:block;font-style:normal;font-size:11px;color:var(--sub);margin-top:2px}
-.day.sel{background:linear-gradient(140deg,var(--c1),var(--c2));color:#fff;border-color:transparent;transform:translateY(-2px)}
+.day.sel{background:linear-gradient(140deg,var(--c1),var(--c2));color:var(--on,#fff);border-color:transparent;transform:translateY(-2px)}
 .day.sel small,.day.sel i{color:rgba(255,255,255,.85)}
 .day.none{opacity:.4}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
 .time{padding:13px 0;text-align:center;font-weight:600;cursor:pointer;transition:all .2s;animation:rise .4s both}
-.time.sel{background:linear-gradient(140deg,var(--c1),var(--c2));color:#fff;border-color:transparent}
+.time.sel{background:linear-gradient(140deg,var(--c1),var(--c2));color:var(--on,#fff);border-color:transparent}
 .empty{padding:26px;text-align:center;color:var(--sub)}
 label{display:block;font-size:13px;color:var(--sub);margin:14px 4px 6px}
 input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);outline:none;transition:border-color .2s, box-shadow .2s}
@@ -69,7 +69,7 @@ input:focus,textarea:focus{border-color:var(--c1);box-shadow:0 0 0 3px color-mix
   background:linear-gradient(to top,var(--bg) 60%,transparent)}
 .bar .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
 button{font:inherit;border:0;cursor:pointer}
-.go{flex:1;padding:17px;border-radius:18px;color:#fff;font-size:17px;font-weight:700;background:linear-gradient(120deg,var(--c1),var(--c2),var(--c3));background-size:200% 100%;
+.go{flex:1;padding:17px;border-radius:18px;color:var(--on,#fff);font-size:17px;font-weight:700;background:linear-gradient(120deg,var(--c1),var(--c2),var(--c3));background-size:200% 100%;
   box-shadow:0 14px 30px -12px var(--c1);transition:transform .15s, opacity .2s, background-position .6s}
 .go:hover{background-position:100% 0}.go:active{transform:scale(.97)}.go:disabled{opacity:.4;box-shadow:none}
 .back{padding:17px 20px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
@@ -120,8 +120,9 @@ async function rpc(fn, body){
 }
 
 // ---- time zone helpers: wall-clock time in the shop's zone <-> real instant
+const FMT = {};
 function parts(date, tz){
-  const f = new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short"});
+  const f = FMT[tz] ||= new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short"});
   const o = {}; for (const p of f.formatToParts(date)) o[p.type] = p.value; return o;
 }
 function offsetMs(date, tz){ const p = parts(date, tz); return Date.UTC(+p.year, +p.month-1, +p.day, +p.hour, +p.minute) - Math.floor(date.getTime()/60000)*60000; }
@@ -168,6 +169,8 @@ function theme(){
   if (t.font) r.setProperty("--font", FONTS[t.font] || `"${t.font}",${FONTS.rounded}`);
   if (t.radius) r.setProperty("--r", t.radius + "px");
   document.documentElement.dataset.mode = t.mode || "auto";
+  const lum = h => { const v = parseInt((h||"#7b5cff").slice(1),16); return (0.2126*(v>>16&255)+0.7152*(v>>8&255)+0.0722*(v&255))/255; };
+  if ((lum(col(t.c1)) + lum(col(t.c2)))/2 > 0.62) r.setProperty("--on", "#1f170d");
   document.querySelector('meta[name=theme-color]').content = col(t.c1) || "#7b5cff";
   document.title = `Book with ${shop.name}`;
 }
