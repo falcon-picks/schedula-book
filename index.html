@@ -5,35 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7b5cff">
 <meta name="robots" content="noindex">
+<meta property="og:title" content="Book an appointment">
+<meta property="og:description" content="See open times and book in seconds.">
 <title>Book an appointment</title>
 <style>
 :root{
   --c1:#7b5cff; --c2:#ff7fb3; --c3:#ff9466;
   --bg:#f6f3fb; --card:rgba(255,255,255,.78); --ink:#1d1830; --sub:#6d6585; --line:rgba(40,20,80,.10);
-  --r:22px; --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r:22px; --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --head: var(--font);
 }
 :root[data-mode=dark]{ --bg:#0f0c1a; --card:rgba(32,26,52,.72); --ink:#f4f0ff; --sub:#a59cc4; --line:rgba(255,255,255,.10); }
 @media (prefers-color-scheme: dark){ :root[data-mode=auto]{ --bg:#0f0c1a; --card:rgba(32,26,52,.72); --ink:#f4f0ff; --sub:#a59cc4; --line:rgba(255,255,255,.10);} }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font)}
 body{overflow-x:hidden}
+a{color:inherit}
 .aurora{position:fixed;inset:-20%;z-index:0;filter:blur(70px);opacity:.55;pointer-events:none}
 .aurora i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;animation:float 18s ease-in-out infinite alternate}
 .aurora i:nth-child(1){background:var(--c1);left:-10%;top:-10%}
 .aurora i:nth-child(2){background:var(--c2);right:-15%;top:10%;animation-duration:22s}
 .aurora i:nth-child(3){background:var(--c3);left:20%;bottom:-25%;animation-duration:26s}
 @keyframes float{to{transform:translate(8vmax,6vmax) scale(1.15)}}
-main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px 120px}
-.hero{text-align:center;padding:18px 0 8px;animation:rise .7s cubic-bezier(.2,.9,.3,1.2) both}
-.logo{width:74px;height:74px;border-radius:24px;margin:0 auto 14px;display:grid;place-items:center;font-size:32px;font-weight:800;color:#fff;
-  background:linear-gradient(135deg,var(--c1),var(--c2),var(--c3));box-shadow:0 14px 40px -10px var(--c1)}
-h1{font-size:32px;margin:0;letter-spacing:-.02em}
-.tag{color:var(--sub);margin:6px 0 0}
-.meta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.pill{font-size:13px;padding:7px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--sub);text-decoration:none;backdrop-filter:blur(14px)}
-.steps{display:flex;gap:6px;justify-content:center;margin:22px 0 6px}
+main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px 130px}
+h1,h2,h3,.head{font-family:var(--head)}
+/* ---------- home ---------- */
+.cover{position:relative;border-radius:calc(var(--r) + 8px);overflow:hidden;min-height:330px;display:flex;align-items:flex-end;
+  background:linear-gradient(135deg,var(--c1),var(--c2),var(--c3));box-shadow:0 30px 60px -30px var(--c1);animation:rise .8s cubic-bezier(.2,.9,.3,1.1) both}
+.cover img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 24s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14) translate(-2%,-2%)}}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.15) 55%,transparent)}
+.cover .in{position:relative;z-index:1;padding:26px 22px;color:#fff;width:100%}
+.cover.plain{min-height:0;background:none;box-shadow:none;display:block;text-align:center}
+.cover.plain:after{display:none}.cover.plain .in{color:var(--ink);padding:14px 0 4px}
+.logo{width:78px;height:78px;border-radius:26px;margin-bottom:14px;display:grid;place-items:center;font-size:32px;font-weight:800;color:#fff;overflow:hidden;
+  background:linear-gradient(135deg,var(--c1),var(--c2),var(--c3));box-shadow:0 14px 40px -10px rgba(0,0,0,.5);border:3px solid rgba(255,255,255,.85)}
+.cover.plain .logo{margin:0 auto 14px}
+.logo img{width:100%;height:100%;object-fit:cover}
+h1{font-size:34px;margin:0;letter-spacing:-.02em;line-height:1.05}
+.tag{opacity:.85;margin:8px 0 0;font-size:16px}
+.cover:not(.plain) .tag{color:rgba(255,255,255,.9)}
+.plain .tag{color:var(--sub)}
+.stars{color:#ffc94a;letter-spacing:2px;font-size:15px;margin-top:8px}
+.stars span{color:inherit;opacity:.9;letter-spacing:0;margin-left:6px;font-size:13px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.plain .meta{justify-content:center}
+.pill{font-size:13px;padding:8px 13px;border-radius:99px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);text-decoration:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.plain .pill,.block .pill{background:var(--card);border-color:var(--line);color:var(--sub)}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:15px 26px;border-radius:99px;font-weight:800;font-size:17px;color:var(--on,#fff);text-decoration:none;cursor:pointer;
+  background:linear-gradient(120deg,var(--c1),var(--c2),var(--c3));background-size:200% 100%;box-shadow:0 16px 34px -12px var(--c1);animation:pulse 2.6s ease-in-out infinite;border:0;font-family:inherit}
+@keyframes pulse{50%{box-shadow:0 16px 44px -8px var(--c2);background-position:100% 0}}
+.block{margin-top:22px}
+.block h2{font-size:22px;margin:0 4px 12px;display:flex;align-items:center;gap:8px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease, transform .7s cubic-bezier(.2,.9,.3,1.1)}
+.reveal.in-view{opacity:1;transform:none}
+.promo{position:relative;overflow:hidden;padding:20px 20px;border-radius:var(--r);color:var(--on,#fff);background:linear-gradient(120deg,var(--c1),var(--c2),var(--c3));background-size:220% 100%;animation:slide 7s ease-in-out infinite alternate}
+@keyframes slide{to{background-position:100% 0}}
+.promo b{display:block;font-size:19px;font-family:var(--head)}.promo p{margin:6px 0 0;opacity:.92;line-height:1.45}
+.promo:before{content:"";position:absolute;top:-50%;left:-30%;width:40%;height:200%;background:rgba(255,255,255,.25);transform:rotate(20deg);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-40%}100%{left:130%}}
+.about{padding:20px;line-height:1.6;font-size:16px;white-space:pre-line}
+.gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.gallery img{flex:none;width:72%;max-width:320px;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r);scroll-snap-align:center;cursor:zoom-in;transition:transform .3s;box-shadow:0 16px 30px -18px rgba(0,0,0,.6)}
+.gallery img:active{transform:scale(.97)}
+.lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:grid;place-items:center;animation:fade .25s both;cursor:zoom-out}
+.lb img{max-width:94vw;max-height:88vh;border-radius:16px;animation:rise .35s both}
+@keyframes fade{from{opacity:0}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.hl{padding:18px}.hl .e{font-size:28px}.hl b{display:block;margin-top:8px;font-size:16px}.hl span{color:var(--sub);font-size:14px;line-height:1.45}
+.team{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
+.team::-webkit-scrollbar{display:none}
+.member{flex:none;width:200px;padding:16px;text-align:center}
+.avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;overflow:hidden;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.member b{display:block}.member small{color:var(--sub)}.member p{font-size:13px;color:var(--sub);line-height:1.45;margin:8px 0 0}
+.review{padding:18px}.review p{margin:6px 0 8px;line-height:1.5}.review small{color:var(--sub)}
+.menu .row{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s}
+.menu .row:last-child{border:0}.menu .row:hover{background:color-mix(in srgb,var(--c1) 8%,transparent)}
+.menu .row span{color:var(--sub);font-size:13px}
+.hours{padding:6px 18px}.hours div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.hours div:last-child{border:0}
+.hours .today{font-weight:800;color:var(--c1)}
+.socials{display:flex;flex-wrap:wrap;gap:9px}
+.soc{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border-radius:99px;text-decoration:none;font-weight:700;font-size:14px;color:#fff;transition:transform .2s}
+.soc:active{transform:scale(.95)}
+.pays{display:grid;gap:10px}
+.pay{display:flex;align-items:center;gap:12px;padding:14px 16px;text-decoration:none;cursor:pointer}
+.pay .lg{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;flex:none}
+.pay .lg small{font-size:11px;font-weight:800;letter-spacing:-.02em}
+.pay .t{flex:1}.pay .t b{display:block}.pay .t span{color:var(--sub);font-size:13px}
+.pay .go2{font-size:13px;font-weight:700;color:var(--c1)}
+.note{color:var(--sub);font-size:14px;margin:10px 4px 0;line-height:1.5}
+/* ---------- booking ---------- */
+.steps{display:flex;gap:6px;justify-content:center;margin:20px 0 6px}
 .steps b{height:6px;width:26px;border-radius:9px;background:var(--line);transition:all .4s}
 .steps b.on{width:46px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.mini{display:flex;align-items:center;gap:12px;padding:6px 2px}
+.mini .logo{width:44px;height:44px;border-radius:15px;font-size:18px;margin:0;border-width:2px}
+.mini b{font-size:18px;font-family:var(--head)}
 section{display:none}
 section.show{display:block;animation:rise .45s cubic-bezier(.2,.9,.3,1.1) both}
 @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
@@ -43,10 +111,11 @@ h2{font-size:21px;margin:22px 4px 12px}
 .opt{display:flex;align-items:center;gap:14px;padding:15px 16px;cursor:pointer;transition:transform .18s, box-shadow .25s, border-color .25s;animation:rise .5s both}
 .opt:active{transform:scale(.97)}
 .opt.sel{border-color:var(--c1);box-shadow:0 0 0 2px var(--c1),0 14px 30px -16px var(--c1)}
-.dot{width:42px;height:42px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-weight:700}
+.dot{width:42px;height:42px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;overflow:hidden}
+.dot img{width:100%;height:100%;object-fit:cover}
 .opt .t{flex:1;min-width:0}.opt .t b{display:block;font-size:16px}.opt .t span{color:var(--sub);font-size:13px}
 .price{font-weight:700}
-.check{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:all .25s}
+.check{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:all .25s;flex:none}
 .sel .check{background:var(--c1);border-color:var(--c1)}
 .sel .check:after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .days{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -54,7 +123,7 @@ h2{font-size:21px;margin:22px 4px 12px}
 .day{flex:none;width:64px;padding:11px 0;text-align:center;cursor:pointer;scroll-snap-align:start;transition:all .25s}
 .day small{display:block;color:var(--sub);font-size:12px}.day b{font-size:21px}.day i{display:block;font-style:normal;font-size:11px;color:var(--sub);margin-top:2px}
 .day.sel{background:linear-gradient(140deg,var(--c1),var(--c2));color:var(--on,#fff);border-color:transparent;transform:translateY(-2px)}
-.day.sel small,.day.sel i{color:rgba(255,255,255,.85)}
+.day.sel small,.day.sel i{color:inherit;opacity:.85}
 .day.none{opacity:.4}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
 .time{padding:13px 0;text-align:center;font-weight:600;cursor:pointer;transition:all .2s;animation:rise .4s both}
@@ -64,17 +133,17 @@ label{display:block;font-size:13px;color:var(--sub);margin:14px 4px 6px}
 input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);outline:none;transition:border-color .2s, box-shadow .2s}
 input:focus,textarea:focus{border-color:var(--c1);box-shadow:0 0 0 3px color-mix(in srgb,var(--c1) 25%,transparent)}
 .sum{padding:16px 18px;display:grid;gap:8px;font-size:15px}
-.sum div{display:flex;justify-content:space-between;gap:12px}.sum span{color:var(--sub)}
+.sum div{display:flex;justify-content:space-between;gap:12px}.sum span{color:var(--sub)}.sum b{text-align:right}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:14px 18px calc(env(safe-area-inset-bottom) + 14px);
   background:linear-gradient(to top,var(--bg) 60%,transparent)}
-.bar .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.bar .in{max-width:680px;margin:0 auto;display:flex;gap:10px}
 button{font:inherit;border:0;cursor:pointer}
 .go{flex:1;padding:17px;border-radius:18px;color:var(--on,#fff);font-size:17px;font-weight:700;background:linear-gradient(120deg,var(--c1),var(--c2),var(--c3));background-size:200% 100%;
-  box-shadow:0 14px 30px -12px var(--c1);transition:transform .15s, opacity .2s, background-position .6s}
+  box-shadow:0 14px 30px -12px var(--c1);transition:transform .15s, opacity .2s, background-position .6s;text-align:center;text-decoration:none}
 .go:hover{background-position:100% 0}.go:active{transform:scale(.97)}.go:disabled{opacity:.4;box-shadow:none}
 .back{padding:17px 20px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
 .err{color:#e5486b;margin:12px 4px 0;font-size:14px;min-height:1em}
-.done{text-align:center;padding:30px 20px}
+.done{text-align:center;padding:30px 4px}
 .burst{width:96px;height:96px;margin:10px auto 18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--c1),var(--c2));
   animation:pop .7s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 20px 50px -14px var(--c1)}
 .burst:after{content:"";width:22px;height:40px;border:solid #fff;border-width:0 6px 6px 0;transform:rotate(45deg) translate(-4px,-4px)}
@@ -83,20 +152,22 @@ button{font:inherit;border:0;cursor:pointer}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .skel{height:70px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),var(--line),var(--card));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:10px}
 @keyframes sh{to{background-position:-200% 0}}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:30;animation:rise .3s both}
 .foot{text-align:center;color:var(--sub);font-size:12px;margin-top:40px;opacity:.7}
-@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i></div>
 <main id="app">
-  <div class="skel" style="height:180px;margin-top:30px"></div><div class="skel"></div><div class="skel"></div>
+  <div class="skel" style="height:300px;margin-top:10px"></div><div class="skel"></div><div class="skel"></div>
 </main>
 <div class="bar" id="bar" hidden><div class="in"><button class="back" id="backBtn">Back</button><button class="go" id="goBtn">Continue</button></div></div>
 
 <script>
 const API = "https://rwgnchrtghvceqmgxfsb.supabase.co/rest/v1/rpc/";
 const KEY = "sb_publishable_s39qL_tVx_EJ0fpZZD2gcQ_gos_h7xJ";
+const MEDIA = "https://rwgnchrtghvceqmgxfsb.supabase.co/storage/v1/object/public/shop-media/";
 const PALETTE = {lavender:"#8c73ff",rose:"#ff6b9e",peach:"#ff9466",sun:"#fabd2e",mint:"#38c799",sky:"#54a8ff",ocean:"#2e70db",grape:"#9e52db",slate:"#808ca1"};
 const FONTS = {
   rounded:'ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif',
@@ -109,8 +180,10 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "$" + (Math.round(n*100)/100).toFixed(n % 1 ? 2 : 0);
 const dur = m => m >= 60 ? `${Math.floor(m/60)} hr${m%60 ? " " + m%60 + " min" : ""}` : `${m} min`;
+const img = u => typeof u === "string" && u.startsWith(MEDIA) && !/["'<>\s]/.test(u) ? u : "";
+const handle = h => String(h ?? "").trim().replace(/^@/, "").replace(/^\$/, "").replace(/[^\w.\-]/g, "").slice(0, 60);
 
-let shop, step = 0, sel = {services: new Set(), staff: "any", day: null, slot: null};
+let shop, P = {}, step = 0, sel = {services: new Set(), staff: "any", day: null, slot: null};
 
 async function rpc(fn, body){
   const r = await fetch(API + fn, {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify(body)});
@@ -118,6 +191,7 @@ async function rpc(fn, body){
   if (!r.ok) throw new Error(j?.message || "Something went wrong");
   return j;
 }
+function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
 
 // ---- time zone helpers: wall-clock time in the shop's zone <-> real instant
 const FMT = {};
@@ -129,6 +203,7 @@ function offsetMs(date, tz){ const p = parts(date, tz); return Date.UTC(+p.year,
 function wall(y,m,d,h,min,tz){ const guess = Date.UTC(y,m,d,h,min); let t = guess - offsetMs(new Date(guess), tz); t = guess - offsetMs(new Date(t), tz); return new Date(t); }
 const fmtTime = (d) => d.toLocaleTimeString([], {timeZone: shop.timezone, hour:"numeric", minute:"2-digit"});
 const fmtDay = (d, o) => d.toLocaleDateString([], {timeZone: shop.timezone, ...o});
+const hourLabel = h => { const d = new Date(2000,0,1,Math.floor(h),Math.round((h%1)*60)); return d.toLocaleTimeString([], {hour:"numeric", minute: h % 1 ? "2-digit" : undefined}); };
 
 function totalMinutes(){ let m = 0; for (const s of shop.services) if (sel.services.has(s.uid)) m += s.minutes + (s.buffer||0); return m; }
 function totalPrice(){ let p = 0; for (const s of shop.services) if (sel.services.has(s.uid)) p += +s.price; return p; }
@@ -142,22 +217,25 @@ function days(){
   }
   return out;
 }
+const SLOTS = new Map();
 function slotsFor(day){
   const need = totalMinutes(); if (!need) return [];
+  const key = `${day.noon.getTime()}|${need}|${sel.staff}`;
+  if (SLOTS.has(key)) return SLOTS.get(key);
   const earliest = Date.now() + shop.lead_minutes*60000;
   const team = sel.staff === "any" ? shop.staff : shop.staff.filter(s => s.uid === sel.staff);
-  const busy = shop.busy.map(b => ({staff:b.staff, s:+new Date(b.start), e:+new Date(b.end)}));
   const map = new Map();
   for (const st of team){
     if (!st.work_days.includes(day.dow)) continue;
     for (let min = st.start_hour*60; min + need <= st.end_hour*60; min += shop.slot_step){
       const start = wall(day.y, day.m, day.d, Math.floor(min/60), min%60, shop.timezone), s = +start, e = s + need*60000;
       if (s < earliest) continue;
-      if (busy.some(b => b.staff === st.uid && b.s < e && b.e > s)) continue;
+      if (shop.busyMs.some(b => b.staff === st.uid && b.s < e && b.e > s)) continue;
       if (!map.has(s)) map.set(s, {start, staff: st.uid});
     }
   }
-  return [...map.values()].sort((a,b) => a.start - b.start);
+  const out = [...map.values()].sort((a,b) => a.start - b.start);
+  SLOTS.set(key, out); return out;
 }
 
 function theme(){
@@ -166,29 +244,119 @@ function theme(){
   if (col(t.c1)) r.setProperty("--c1", col(t.c1));
   if (col(t.c2)) r.setProperty("--c2", col(t.c2));
   if (col(t.c3)) r.setProperty("--c3", col(t.c3));
-  if (t.font) r.setProperty("--font", FONTS[t.font] || `"${t.font}",${FONTS.rounded}`);
-  if (t.radius) r.setProperty("--r", t.radius + "px");
+  if (t.body) r.setProperty("--font", FONTS[t.body] || FONTS.rounded);
+  if (t.font) r.setProperty("--head", FONTS[t.font] || `"${String(t.font).replace(/["\\]/g,"")}",${FONTS.rounded}`);
+  if (t.radius) r.setProperty("--r", Math.min(40, +t.radius) + "px");
   document.documentElement.dataset.mode = t.mode || "auto";
   const lum = h => { const v = parseInt((h||"#7b5cff").slice(1),16); return (0.2126*(v>>16&255)+0.7152*(v>>8&255)+0.0722*(v&255))/255; };
   if ((lum(col(t.c1)) + lum(col(t.c2)))/2 > 0.62) r.setProperty("--on", "#1f170d");
   document.querySelector('meta[name=theme-color]').content = col(t.c1) || "#7b5cff";
-  document.title = `Book with ${shop.name}`;
+  document.title = `${shop.name} · Book online`;
 }
 
-const STEPS = ["services","staff","time","details"];
-function render(){
+// ---------- the home page ----------
+const SOCIAL = {
+  instagram:{label:"Instagram", color:"linear-gradient(45deg,#f9a825,#e1306c,#833ab4)", url:h=>`https://instagram.com/${h}`},
+  tiktok:{label:"TikTok", color:"#111", url:h=>`https://www.tiktok.com/@${h}`},
+  facebook:{label:"Facebook", color:"#1877f2", url:h=>`https://facebook.com/${h}`},
+  x:{label:"X", color:"#000", url:h=>`https://x.com/${h}`},
+  youtube:{label:"YouTube", color:"#ff0033", url:h=>`https://youtube.com/@${h}`},
+  snapchat:{label:"Snapchat", color:"#f7d100", url:h=>`https://snapchat.com/add/${h}`},
+  threads:{label:"Threads", color:"#222", url:h=>`https://www.threads.net/@${h}`},
+  pinterest:{label:"Pinterest", color:"#e60023", url:h=>`https://pinterest.com/${h}`},
+  yelp:{label:"Yelp", color:"#d32323", url:h=>`https://www.yelp.com/biz/${h}`},
+};
+const PAY = {
+  applepay:{label:"Apple Pay", logo:"<small>Pay</small>", color:"#000", sub:v=>`Accepted at the shop`},
+  paypal:{label:"PayPal", logo:"P", color:"#0070e0", sub:v=>`paypal.me/${v}`, url:(v,a,n)=>`https://paypal.me/${v}${a?"/"+a.toFixed(2)+"USD":""}`},
+  venmo:{label:"Venmo", logo:"V", color:"#008cff", sub:v=>`@${v}`, url:(v,a,n)=>`https://venmo.com/?txn=pay&recipients=${encodeURIComponent(v)}${a?"&amount="+a.toFixed(2):""}&note=${encodeURIComponent(n||shop.name)}`},
+  cashapp:{label:"Cash App", logo:"$", color:"#00c244", sub:v=>`$${v}`, url:(v,a)=>`https://cash.app/$${v}${a?"/"+a.toFixed(2):""}`},
+  zelle:{label:"Zelle", logo:"Z", color:"#6d1ed4", sub:v=>v, copy:true},
+  applecash:{label:"Apple Cash", logo:"<small>Cash</small>", color:"#111", sub:v=>`Send in Messages to ${v}`, url:(v)=>`sms:${v.replace(/[^\d+]/g,"")}`},
+  cash:{label:"Cash", logo:"💵", color:"#2e9d5b", sub:v=>"Pay at the shop"},
+  card:{label:"Card", logo:"💳", color:"#555", sub:v=>"Pay at the shop"},
+};
+function payList(){
+  const p = P.pay || {}, out = [];
+  for (const k of ["applepay","paypal","venmo","cashapp","zelle","applecash","card","cash"]){
+    let v = p[k]; if (!v) continue;
+    if (k === "zelle" || k === "applecash") v = String(v).trim().slice(0, 80);
+    else if (k === "applepay" || k === "card" || k === "cash") v = true;
+    else v = handle(v);
+    if (v) out.push([k, v]);
+  }
+  return out;
+}
+function payButtons(amount, note, onlineOnly){
+  return payList().filter(([k]) => !onlineOnly || !["applepay","card","cash"].includes(k)).map(([k, v]) => { const m = PAY[k], href = m.url ? m.url(v, amount, note) : null;
+    return `<${href ? `a href="${esc(href)}" target="_blank" rel="noopener"` : `div data-copy="${m.copy ? esc(v) : ""}"`} class="card pay">
+      <div class="lg" style="background:${m.color}">${m.logo}</div>
+      <div class="t"><b>${m.label}${amount && href ? " · " + money(amount) : ""}</b><span>${esc(m.sub(v))}</span></div>
+      ${href ? `<span class="go2">Pay ›</span>` : m.copy ? `<span class="go2">Copy</span>` : ""}</${href ? "a" : "div"}>`; }).join("");
+}
+function hoursRows(){
+  const names = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const today = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(parts(new Date(), shop.timezone).weekday);
+  return names.map((n, i) => {
+    const on = shop.staff.filter(s => s.work_days.includes(i + 1));
+    const txt = on.length ? `${hourLabel(Math.min(...on.map(s => s.start_hour)))} – ${hourLabel(Math.max(...on.map(s => s.end_hour)))}` : "Closed";
+    return `<div class="${i === today ? "today" : ""}"><span>${n}</span><span>${txt}</span></div>`;
+  }).join("");
+}
+const DEFAULT_ORDER = ["promo","about","menu","gallery","team","highlights","reviews","hours","pay","social","location"];
+function homeHTML(){
   const ini = shop.name.split(/\s+/).map(w => w[0]).join("").slice(0,2).toUpperCase();
-  $("#app").innerHTML = `
-  <div class="hero">
-    <div class="logo">${esc(ini)}</div>
-    <h1>${esc(shop.name)}</h1>
-    ${shop.tagline ? `<p class="tag">${esc(shop.tagline)}</p>` : ""}
-    <div class="meta">
-      ${shop.phone ? `<a class="pill" href="tel:${esc(shop.phone)}">📞 ${esc(shop.phone)}</a>` : ""}
-      ${shop.address ? `<a class="pill" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(shop.address)}">📍 ${esc(shop.address)}</a>` : ""}
+  const L = P.layout || {}, hidden = new Set(L.hidden || []);
+  const cover = img(P.cover), logo = img(P.logo);
+  const revs = (P.reviews || []).filter(r => r && r.text).slice(0, 12);
+  const avg = revs.length ? revs.reduce((a, r) => a + Math.max(1, Math.min(5, +r.stars || 5)), 0) / revs.length : 0;
+  const starStr = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
+  const blocks = {
+    promo: () => P.promo?.title || P.promo?.text ? `<div class="block reveal"><div class="promo"><b>${esc(P.promo.emoji || "✨")} ${esc(P.promo.title || "")}</b>${P.promo.text ? `<p>${esc(P.promo.text)}</p>` : ""}</div></div>` : "",
+    about: () => P.about?.text ? `<div class="block reveal"><h2>${esc(P.about.title || "About us")}</h2><div class="card about">${esc(P.about.text)}</div></div>` : "",
+    menu: () => shop.services.length && shop.accepting ? `<div class="block reveal"><h2>${esc(L.menuTitle || "Services")}</h2><div class="card menu">${shop.services.map(s =>
+      `<div class="row" data-start="${s.uid}"><div><b>${esc(s.name)}</b><br><span>${dur(s.minutes)}</span></div><b>${money(+s.price)}</b></div>`).join("")}</div></div>` : "",
+    gallery: () => { const g = (P.gallery || []).map(img).filter(Boolean); return g.length ? `<div class="block reveal"><h2>${esc(L.galleryTitle || "Our work")}</h2><div class="gallery">${g.map(u => `<img loading="lazy" src="${u}" alt="">`).join("")}</div></div>` : ""; },
+    team: () => { const T = P.team || {}; const people = shop.staff.filter(s => T[s.uid]?.bio || img(T[s.uid]?.photo)); return people.length ? `<div class="block reveal"><h2>Meet the team</h2><div class="team">${people.map(s => { const ph = img(T[s.uid]?.photo);
+      return `<div class="card member"><div class="avatar" style="background:${PALETTE[s.color]||"var(--c1)"}">${ph ? `<img src="${ph}" alt="">` : esc(s.name[0])}</div><b>${esc(s.name)}</b><small>${esc(s.role)}</small>${T[s.uid]?.bio ? `<p>${esc(T[s.uid].bio)}</p>` : ""}</div>`; }).join("")}</div></div>` : ""; },
+    highlights: () => { const h = (P.highlights || []).filter(x => x && (x.title || x.text)).slice(0, 8); return h.length ? `<div class="block reveal"><h2>${esc(L.highlightsTitle || "Why clients love us")}</h2><div class="grid2">${h.map(x => `<div class="card hl"><div class="e">${esc(x.emoji || "✨")}</div><b>${esc(x.title)}</b><span>${esc(x.text)}</span></div>`).join("")}</div></div>` : ""; },
+    reviews: () => revs.length ? `<div class="block reveal"><h2>What clients say</h2><div class="grid2">${revs.map(r => `<div class="card review"><div class="stars">${starStr(Math.max(1, Math.min(5, +r.stars || 5)))}</div><p>“${esc(r.text)}”</p><small>— ${esc(r.name || "A happy client")}</small></div>`).join("")}</div></div>` : "",
+    hours: () => shop.staff.length ? `<div class="block reveal"><h2>Hours</h2><div class="card hours">${hoursRows()}</div></div>` : "",
+    pay: () => { const b = payButtons(0); return b ? `<div class="block reveal"><h2>Ways to pay</h2><div class="pays">${b}</div>${P.pay?.note ? `<p class="note">${esc(P.pay.note)}</p>` : ""}</div>` : ""; },
+    social: () => { const s = P.socials || {}; const links = Object.keys(SOCIAL).filter(k => handle(s[k])).map(k => `<a class="soc" style="background:${SOCIAL[k].color}" target="_blank" rel="noopener" href="${esc(SOCIAL[k].url(handle(s[k])))}">${SOCIAL[k].label}</a>`);
+      const web = /^https:\/\/[^\s"'<>]+$/.test(s.website || "") ? `<a class="soc" style="background:linear-gradient(120deg,var(--c1),var(--c2))" target="_blank" rel="noopener" href="${esc(s.website)}">Website</a>` : "";
+      return links.length || web ? `<div class="block reveal"><h2>Follow us</h2><div class="socials">${links.join("")}${web}</div></div>` : ""; },
+    location: () => shop.address ? `<div class="block reveal"><h2>Find us</h2><a class="card pay" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(shop.address)}"><div class="lg" style="background:linear-gradient(135deg,var(--c1),var(--c2))">📍</div><div class="t"><b>${esc(shop.address)}</b><span>Open in Maps</span></div><span class="go2">Directions ›</span></a></div>` : "",
+  };
+  const order = [...(L.order || []).filter(k => blocks[k]), ...DEFAULT_ORDER.filter(k => !(L.order || []).includes(k))];
+  const plain = !cover && L.hero === "simple";
+  return `
+  <div class="cover ${plain ? "plain" : ""}">${cover ? `<img class="bg" src="${cover}" alt="">` : ""}
+    <div class="in">
+      <div class="logo">${logo ? `<img src="${logo}" alt="">` : esc(ini)}</div>
+      <h1>${esc(shop.name)}</h1>
+      ${shop.tagline ? `<p class="tag">${esc(shop.tagline)}</p>` : ""}
+      ${revs.length ? `<div class="stars">${starStr(avg)}<span>${avg.toFixed(1)} · ${revs.length} review${revs.length > 1 ? "s" : ""}</span></div>` : ""}
+      <div class="meta">
+        ${shop.phone ? `<a class="pill" href="tel:${esc(shop.phone)}">📞 ${esc(shop.phone)}</a>` : ""}
+        ${shop.address ? `<a class="pill" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(shop.address)}">📍 ${esc(shop.address)}</a>` : ""}
+      </div>
+      ${shop.accepting ? `<button class="cta" id="heroBook">${esc(L.cta || "Book now")} →</button>` : ""}
     </div>
   </div>
-  ${shop.accepting ? `<div class="steps">${STEPS.map((_,i)=>`<b class="${i<=step?"on":""}"></b>`).join("")}</div>
+  ${shop.accepting ? "" : `<div class="card empty" style="margin-top:18px">${esc(shop.name)} isn't taking online bookings right now. ${shop.phone ? "Please call to book." : ""}</div>`}
+  ${order.filter(k => !hidden.has(k)).map(k => blocks[k]()).join("")}`;
+}
+
+const STEPS = ["home","services","staff","time","details"];
+function render(){
+  const ini = shop.name.split(/\s+/).map(w => w[0]).join("").slice(0,2).toUpperCase(), logo = img(P.logo), T = P.team || {};
+  $("#app").innerHTML = `
+  <section id="s-home">${homeHTML()}</section>
+  <div id="booking" hidden>
+    <div class="mini"><div class="logo">${logo ? `<img src="${logo}" alt="">` : esc(ini)}</div><b>${esc(shop.name)}</b></div>
+    <div class="steps">${STEPS.slice(1).map(() => `<b></b>`).join("")}</div>
+  </div>
   <section id="s-services"><h2>Pick your services</h2><div class="list">${shop.services.map((s,i) => `
     <div class="card opt ${sel.services.has(s.uid)?"sel":""}" data-svc="${s.uid}" style="animation-delay:${i*40}ms">
       <div class="dot" style="background:${PALETTE[s.color]||"var(--c1)"}">${esc(s.name[0])}</div>
@@ -197,9 +365,9 @@ function render(){
   <section id="s-staff"><h2>Who would you like?</h2><div class="list">
     <div class="card opt ${sel.staff==="any"?"sel":""}" data-staff="any"><div class="dot" style="background:linear-gradient(135deg,var(--c1),var(--c2))">★</div>
       <div class="t"><b>Anyone available</b><span>Soonest open time</span></div><div class="check"></div></div>
-    ${shop.staff.map((s,i) => `<div class="card opt ${sel.staff===s.uid?"sel":""}" data-staff="${s.uid}" style="animation-delay:${(i+1)*40}ms">
-      <div class="dot" style="background:${PALETTE[s.color]||"var(--c1)"}">${esc(s.name[0])}</div>
-      <div class="t"><b>${esc(s.name)}</b><span>${esc(s.role)}</span></div><div class="check"></div></div>`).join("")}
+    ${shop.staff.map((s,i) => { const ph = img(T[s.uid]?.photo); return `<div class="card opt ${sel.staff===s.uid?"sel":""}" data-staff="${s.uid}" style="animation-delay:${(i+1)*40}ms">
+      <div class="dot" style="background:${PALETTE[s.color]||"var(--c1)"};border-radius:50%">${ph ? `<img src="${ph}" alt="">` : esc(s.name[0])}</div>
+      <div class="t"><b>${esc(s.name)}</b><span>${esc(s.role)}</span></div><div class="check"></div></div>`; }).join("")}
   </div></section>
   <section id="s-time"><h2>Pick a time</h2><div class="days" id="days"></div><div class="times" id="times"></div></section>
   <section id="s-details"><h2>Your details</h2>
@@ -208,8 +376,8 @@ function render(){
     <label for="ph">Mobile number</label><input id="ph" type="tel" autocomplete="tel" maxlength="20" placeholder="(555) 123-4567">
     <label for="em">Email (optional)</label><input id="em" type="email" autocomplete="email" maxlength="120">
     <label for="nt">Anything we should know? (optional)</label><textarea id="nt" rows="3" maxlength="500"></textarea>
-    <p class="err" id="err"></p></section>`
-  : `<div class="card empty" style="margin-top:24px">${esc(shop.name)} isn't taking online bookings right now. ${shop.phone ? "Please call to book." : ""}</div>`}
+    ${P.policy ? `<p class="note">${esc(P.policy)}</p>` : ""}
+    <p class="err" id="err"></p></section>
   <p class="foot">Booked with Da’DreamY Schedula</p>`;
 
   document.querySelectorAll("[data-svc]").forEach(el => el.onclick = () => {
@@ -220,7 +388,22 @@ function render(){
     sel.staff = el.dataset.staff; sel.slot = null;
     document.querySelectorAll("[data-staff]").forEach(x => x.classList.toggle("sel", x === el)); nav();
   });
+  document.querySelectorAll("[data-start]").forEach(el => el.onclick = () => {
+    sel.services.add(el.dataset.start); $(`[data-svc="${el.dataset.start}"]`)?.classList.add("sel"); step = 1; show();
+  });
+  $("#heroBook")?.addEventListener("click", () => { step = 1; show(); });
+  wireExtras(document);
   show();
+}
+function wireExtras(root){
+  root.querySelectorAll(".gallery img").forEach(im => im.onclick = () => {
+    const lb = document.createElement("div"); lb.className = "lb"; lb.innerHTML = `<img src="${im.src}" alt="">`; lb.onclick = () => lb.remove(); document.body.appendChild(lb);
+  });
+  root.querySelectorAll("[data-copy]").forEach(el => { if (!el.dataset.copy) return; el.style.cursor = "pointer";
+    el.onclick = () => navigator.clipboard?.writeText(el.dataset.copy).then(() => toast("Copied: " + el.dataset.copy)); });
+  if (P.layout?.animate === false || matchMedia("(prefers-reduced-motion: reduce)").matches) { root.querySelectorAll(".reveal").forEach(e => e.classList.add("in-view")); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in-view"); io.unobserve(e.target); } }), {threshold: .12});
+  root.querySelectorAll(".reveal").forEach(e => io.observe(e));
 }
 
 function renderTimes(){
@@ -241,35 +424,37 @@ function renderTimes(){
 function renderSummary(){
   const st = shop.staff.find(s => s.uid === sel.slot.staff);
   const names = shop.services.filter(s => sel.services.has(s.uid)).map(s => s.name).join(", ");
+  const dep = +(P.pay?.deposit || 0);
   $("#sum").innerHTML = `
     <div><span>Services</span><b>${esc(names)}</b></div>
     <div><span>With</span><b>${esc(st?.name || "")}</b></div>
     <div><span>When</span><b>${fmtDay(sel.slot.start,{weekday:"long",month:"short",day:"numeric"})} · ${fmtTime(sel.slot.start)}</b></div>
     <div><span>Length</span><b>${dur(totalMinutes())}</b></div>
-    <div><span>Estimated price</span><b>${money(totalPrice())}</b></div>`;
+    <div><span>Estimated price</span><b>${money(totalPrice())}</b></div>
+    ${dep > 0 && payList().some(([k]) => !["applepay","card","cash"].includes(k)) ? `<div><span>Deposit</span><b>${money(dep)}</b></div>` : ""}`;
   const saved = JSON.parse(localStorage.getItem("schedula-me") || "{}");
   for (const k of ["nm","ph","em"]) if (saved[k] && !$("#"+k).value) $("#"+k).value = saved[k];
 }
 
 function show(){
   document.querySelectorAll("section").forEach(s => s.classList.remove("show"));
-  if (!shop.accepting){ $("#bar").hidden = true; return; }
   $("#s-" + STEPS[step]).classList.add("show");
-  document.querySelectorAll(".steps b").forEach((b,i) => b.classList.toggle("on", i <= step));
+  $("#booking").hidden = step === 0;
+  document.querySelectorAll(".steps b").forEach((b,i) => b.classList.toggle("on", i < step));
   if (STEPS[step] === "time") renderTimes();
   if (STEPS[step] === "details") renderSummary();
-  $("#bar").hidden = false; nav();
-  window.scrollTo({top: step ? document.querySelector(".steps").offsetTop - 20 : 0, behavior:"smooth"});
+  $("#bar").hidden = !shop.accepting; nav();
+  window.scrollTo({top: 0, behavior: "smooth"});
 }
 function nav(){
   $("#backBtn").style.display = step ? "" : "none";
-  const ok = [sel.services.size > 0, true, !!sel.slot, true][step];
+  const ok = [true, sel.services.size > 0, true, !!sel.slot, true][step];
   $("#goBtn").disabled = !ok;
-  $("#goBtn").textContent = step === 3 ? "Book it" : step === 0 && sel.services.size ? `Continue · ${money(totalPrice())}` : "Continue";
+  $("#goBtn").textContent = step === 0 ? (P.layout?.cta || "Book now") : step === 4 ? "Book it" : step === 1 && sel.services.size ? `Continue · ${money(totalPrice())}` : "Continue";
 }
 $("#backBtn").onclick = () => { if (step) { step--; show(); } };
 $("#goBtn").onclick = async () => {
-  if (step < 3) { step++; show(); return; }
+  if (step < 4) { step++; show(); return; }
   const nm = $("#nm").value.trim(), ph = $("#ph").value.trim(), em = $("#em").value.trim(), nt = $("#nt").value.trim();
   if (nm.length < 2) return $("#err").textContent = "Please enter your name.";
   if (ph.replace(/\D/g,"").length < 7) return $("#err").textContent = "Please enter your mobile number.";
@@ -280,25 +465,29 @@ $("#goBtn").onclick = async () => {
     done(nm);
   }catch(e){
     $("#err").textContent = e.message; $("#goBtn").disabled = false; nav();
-    if (/taken/.test(e.message)) { shop = await rpc("public_shop", {p_slug:slug}) || shop; sel.slot = null; setTimeout(() => { step = 2; show(); }, 1400); }
+    if (/taken/.test(e.message)) { await load(); sel.slot = null; setTimeout(() => { step = 3; show(); }, 1400); }
   }
 };
 
 function done(nm){
   const st = shop.staff.find(s => s.uid === sel.slot.staff), start = sel.slot.start, end = new Date(+start + totalMinutes()*60000);
   const names = shop.services.filter(s => sel.services.has(s.uid)).map(s => s.name).join(", ");
+  const dep = +(P.pay?.deposit || 0), pays = payList().filter(([k]) => !["applepay","card","cash"].includes(k)).length;
+  const amount = dep > 0 ? dep : totalPrice();
   $("#bar").hidden = true;
   const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Schedula//Booking//EN\r\nBEGIN:VEVENT\r\nUID:${Date.now()}@schedula\r\nDTSTAMP:${iso(new Date())}\r\nDTSTART:${iso(start)}\r\nDTEND:${iso(end)}\r\nSUMMARY:${names} at ${shop.name}\r\nLOCATION:${shop.address||""}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
   $("#app").innerHTML = `<div class="done"><div class="burst"></div><h1>You're booked!</h1>
-    <p class="tag">${esc(nm.split(" ")[0])}, we'll see you ${fmtDay(start,{weekday:"long",month:"long",day:"numeric"})} at ${fmtTime(start)}.</p>
+    <p class="tag" style="color:var(--sub)">${esc(nm.split(" ")[0])}, we'll see you ${fmtDay(start,{weekday:"long",month:"long",day:"numeric"})} at ${fmtTime(start)}.</p>
     <div class="card sum" style="text-align:left;margin-top:22px">
       <div><span>Services</span><b>${esc(names)}</b></div><div><span>With</span><b>${esc(st?.name||"")}</b></div>
       <div><span>Shop</span><b>${esc(shop.name)}</b></div></div>
-    <div class="bar" style="position:static;background:none;padding:22px 0 0"><div class="in">
-      <a class="go" style="text-align:center;text-decoration:none" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="appointment.ics">Add to calendar</a></div></div>
-    ${shop.phone ? `<p class="tag" style="margin-top:18px">Need to change it? Call <a href="tel:${esc(shop.phone)}" style="color:var(--c1)">${esc(shop.phone)}</a></p>` : ""}
+    <div style="display:flex;padding-top:18px"><a class="go" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="appointment.ics">Add to calendar</a></div>
+    ${pays && (dep > 0 || P.pay?.askOnDone) ? `<div style="text-align:left;margin-top:26px"><h2 style="margin-top:0">${dep > 0 ? `Pay your ${money(dep)} deposit` : "Pay ahead (optional)"}</h2>
+      <div class="pays">${payButtons(amount, `${names} · ${fmtDay(start,{month:"short",day:"numeric"})}`, true)}</div>${P.pay?.note ? `<p class="note">${esc(P.pay.note)}</p>` : ""}</div>` : ""}
+    ${shop.phone ? `<p class="tag" style="margin-top:18px;color:var(--sub)">Need to change it? Call <a href="tel:${esc(shop.phone)}" style="color:var(--c1)">${esc(shop.phone)}</a></p>` : ""}
     </div><p class="foot">Booked with Da’DreamY Schedula</p>`;
-  confetti();
+  wireExtras($("#app"));
+  window.scrollTo({top: 0}); confetti();
 }
 const iso = d => d.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
 function confetti(){
@@ -309,13 +498,18 @@ function confetti(){
     document.body.appendChild(c); setTimeout(() => c.remove(), 4200); }
 }
 
+async function load(){
+  shop = await rpc("public_shop", {p_slug: slug});
+  if (!shop) throw new Error("We couldn't find that shop. Check the link and try again.");
+  shop.services.forEach(s => s.uid = String(s.uid)); shop.staff.forEach(s => s.uid = String(s.uid));
+  shop.busyMs = shop.busy.map(b => ({staff: String(b.staff), s: +new Date(b.start), e: +new Date(b.end)}));
+  P = shop.profile || {}; SLOTS.clear();
+}
 (async () => {
   if (!slug){ $("#app").innerHTML = `<div class="card empty" style="margin-top:60px">This booking link is missing the shop name. Ask the shop for their link.</div>`; return; }
   try{
-    shop = await rpc("public_shop", {p_slug: slug});
-    if (!shop) throw new Error("We couldn't find that shop. Check the link and try again.");
-    shop.services.forEach(s => s.uid = String(s.uid)); shop.staff.forEach(s => s.uid = String(s.uid));
-    theme(); render();
+    await load(); theme(); render();
+    if (location.hash === "#book" && shop.accepting) { step = 1; show(); }
   }catch(e){ $("#app").innerHTML = `<div class="card empty" style="margin-top:60px">${esc(e.message)}</div>`; }
 })();
 </script>
