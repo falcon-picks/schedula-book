@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7b5cff">
+<meta name="robots" content="noindex">
+<title>Book an appointment</title>
+<style>
+:root{
+  --c1:#7b5cff; --c2:#ff7fb3; --c3:#ff9466;
+  --bg:#f6f3fb; --card:rgba(255,255,255,.78); --ink:#1d1830; --sub:#6d6585; --line:rgba(40,20,80,.10);
+  --r:22px; --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+:root[data-mode=dark]{ --bg:#0f0c1a; --card:rgba(32,26,52,.72); --ink:#f4f0ff; --sub:#a59cc4; --line:rgba(255,255,255,.10); }
+@media (prefers-color-scheme: dark){ :root[data-mode=auto]{ --bg:#0f0c1a; --card:rgba(32,26,52,.72); --ink:#f4f0ff; --sub:#a59cc4; --line:rgba(255,255,255,.10);} }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font)}
+body{overflow-x:hidden}
+.aurora{position:fixed;inset:-20%;z-index:0;filter:blur(70px);opacity:.55;pointer-events:none}
+.aurora i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;animation:float 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:var(--c1);left:-10%;top:-10%}
+.aurora i:nth-child(2){background:var(--c2);right:-15%;top:10%;animation-duration:22s}
+.aurora i:nth-child(3){background:var(--c3);left:20%;bottom:-25%;animation-duration:26s}
+@keyframes float{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px 120px}
+.hero{text-align:center;padding:18px 0 8px;animation:rise .7s cubic-bezier(.2,.9,.3,1.2) both}
+.logo{width:74px;height:74px;border-radius:24px;margin:0 auto 14px;display:grid;place-items:center;font-size:32px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--c1),var(--c2),var(--c3));box-shadow:0 14px 40px -10px var(--c1)}
+h1{font-size:32px;margin:0;letter-spacing:-.02em}
+.tag{color:var(--sub);margin:6px 0 0}
+.meta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.pill{font-size:13px;padding:7px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--sub);text-decoration:none;backdrop-filter:blur(14px)}
+.steps{display:flex;gap:6px;justify-content:center;margin:22px 0 6px}
+.steps b{height:6px;width:26px;border-radius:9px;background:var(--line);transition:all .4s}
+.steps b.on{width:46px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+section{display:none}
+section.show{display:block;animation:rise .45s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+h2{font-size:21px;margin:22px 4px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px -18px rgba(40,10,90,.35)}
+.list{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;padding:15px 16px;cursor:pointer;transition:transform .18s, box-shadow .25s, border-color .25s;animation:rise .5s both}
+.opt:active{transform:scale(.97)}
+.opt.sel{border-color:var(--c1);box-shadow:0 0 0 2px var(--c1),0 14px 30px -16px var(--c1)}
+.dot{width:42px;height:42px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-weight:700}
+.opt .t{flex:1;min-width:0}.opt .t b{display:block;font-size:16px}.opt .t span{color:var(--sub);font-size:13px}
+.price{font-weight:700}
+.check{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:all .25s}
+.sel .check{background:var(--c1);border-color:var(--c1)}
+.sel .check:after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.days{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;width:64px;padding:11px 0;text-align:center;cursor:pointer;scroll-snap-align:start;transition:all .25s}
+.day small{display:block;color:var(--sub);font-size:12px}.day b{font-size:21px}.day i{display:block;font-style:normal;font-size:11px;color:var(--sub);margin-top:2px}
+.day.sel{background:linear-gradient(140deg,var(--c1),var(--c2));color:#fff;border-color:transparent;transform:translateY(-2px)}
+.day.sel small,.day.sel i{color:rgba(255,255,255,.85)}
+.day.none{opacity:.4}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+.time{padding:13px 0;text-align:center;font-weight:600;cursor:pointer;transition:all .2s;animation:rise .4s both}
+.time.sel{background:linear-gradient(140deg,var(--c1),var(--c2));color:#fff;border-color:transparent}
+.empty{padding:26px;text-align:center;color:var(--sub)}
+label{display:block;font-size:13px;color:var(--sub);margin:14px 4px 6px}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);outline:none;transition:border-color .2s, box-shadow .2s}
+input:focus,textarea:focus{border-color:var(--c1);box-shadow:0 0 0 3px color-mix(in srgb,var(--c1) 25%,transparent)}
+.sum{padding:16px 18px;display:grid;gap:8px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:12px}.sum span{color:var(--sub)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:14px 18px calc(env(safe-area-inset-bottom) + 14px);
+  background:linear-gradient(to top,var(--bg) 60%,transparent)}
+.bar .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+button{font:inherit;border:0;cursor:pointer}
+.go{flex:1;padding:17px;border-radius:18px;color:#fff;font-size:17px;font-weight:700;background:linear-gradient(120deg,var(--c1),var(--c2),var(--c3));background-size:200% 100%;
+  box-shadow:0 14px 30px -12px var(--c1);transition:transform .15s, opacity .2s, background-position .6s}
+.go:hover{background-position:100% 0}.go:active{transform:scale(.97)}.go:disabled{opacity:.4;box-shadow:none}
+.back{padding:17px 20px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.err{color:#e5486b;margin:12px 4px 0;font-size:14px;min-height:1em}
+.done{text-align:center;padding:30px 20px}
+.burst{width:96px;height:96px;margin:10px auto 18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--c1),var(--c2));
+  animation:pop .7s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 20px 50px -14px var(--c1)}
+.burst:after{content:"";width:22px;height:40px;border:solid #fff;border-width:0 6px 6px 0;transform:rotate(45deg) translate(-4px,-4px)}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.conf{position:fixed;top:-10px;width:9px;height:14px;border-radius:3px;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.skel{height:70px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),var(--line),var(--card));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:10px}
+@keyframes sh{to{background-position:-200% 0}}
+.foot{text-align:center;color:var(--sub);font-size:12px;margin-top:40px;opacity:.7}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+<main id="app">
+  <div class="skel" style="height:180px;margin-top:30px"></div><div class="skel"></div><div class="skel"></div>
+</main>
+<div class="bar" id="bar" hidden><div class="in"><button class="back" id="backBtn">Back</button><button class="go" id="goBtn">Continue</button></div></div>
+
+<script>
+const API = "https://rwgnchrtghvceqmgxfsb.supabase.co/rest/v1/rpc/";
+const KEY = "sb_publishable_s39qL_tVx_EJ0fpZZD2gcQ_gos_h7xJ";
+const PALETTE = {lavender:"#8c73ff",rose:"#ff6b9e",peach:"#ff9466",sun:"#fabd2e",mint:"#38c799",sky:"#54a8ff",ocean:"#2e70db",grape:"#9e52db",slate:"#808ca1"};
+const FONTS = {
+  rounded:'ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif',
+  default:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',
+  serif:'ui-serif,"New York",Georgia,serif',
+  mono:'ui-monospace,"SF Mono",Menlo,monospace'
+};
+const slug = new URLSearchParams(location.search).get("shop") || location.hash.slice(1);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "$" + (Math.round(n*100)/100).toFixed(n % 1 ? 2 : 0);
+const dur = m => m >= 60 ? `${Math.floor(m/60)} hr${m%60 ? " " + m%60 + " min" : ""}` : `${m} min`;
+
+let shop, step = 0, sel = {services: new Set(), staff: "any", day: null, slot: null};
+
+async function rpc(fn, body){
+  const r = await fetch(API + fn, {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(j?.message || "Something went wrong");
+  return j;
+}
+
+// ---- time zone helpers: wall-clock time in the shop's zone <-> real instant
+function parts(date, tz){
+  const f = new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short"});
+  const o = {}; for (const p of f.formatToParts(date)) o[p.type] = p.value; return o;
+}
+function offsetMs(date, tz){ const p = parts(date, tz); return Date.UTC(+p.year, +p.month-1, +p.day, +p.hour, +p.minute) - Math.floor(date.getTime()/60000)*60000; }
+function wall(y,m,d,h,min,tz){ const guess = Date.UTC(y,m,d,h,min); let t = guess - offsetMs(new Date(guess), tz); t = guess - offsetMs(new Date(t), tz); return new Date(t); }
+const fmtTime = (d) => d.toLocaleTimeString([], {timeZone: shop.timezone, hour:"numeric", minute:"2-digit"});
+const fmtDay = (d, o) => d.toLocaleDateString([], {timeZone: shop.timezone, ...o});
+
+function totalMinutes(){ let m = 0; for (const s of shop.services) if (sel.services.has(s.uid)) m += s.minutes + (s.buffer||0); return m; }
+function totalPrice(){ let p = 0; for (const s of shop.services) if (sel.services.has(s.uid)) p += +s.price; return p; }
+
+function days(){
+  const out = [], now = new Date(), p = parts(now, shop.timezone);
+  for (let i = 0; i <= shop.days_ahead; i++){
+    const noon = wall(+p.year, +p.month-1, +p.day + i, 12, 0, shop.timezone);
+    const q = parts(noon, shop.timezone);
+    out.push({y:+q.year, m:+q.month-1, d:+q.day, dow:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(q.weekday)+1, noon});
+  }
+  return out;
+}
+function slotsFor(day){
+  const need = totalMinutes(); if (!need) return [];
+  const earliest = Date.now() + shop.lead_minutes*60000;
+  const team = sel.staff === "any" ? shop.staff : shop.staff.filter(s => s.uid === sel.staff);
+  const busy = shop.busy.map(b => ({staff:b.staff, s:+new Date(b.start), e:+new Date(b.end)}));
+  const map = new Map();
+  for (const st of team){
+    if (!st.work_days.includes(day.dow)) continue;
+    for (let min = st.start_hour*60; min + need <= st.end_hour*60; min += shop.slot_step){
+      const start = wall(day.y, day.m, day.d, Math.floor(min/60), min%60, shop.timezone), s = +start, e = s + need*60000;
+      if (s < earliest) continue;
+      if (busy.some(b => b.staff === st.uid && b.s < e && b.e > s)) continue;
+      if (!map.has(s)) map.set(s, {start, staff: st.uid});
+    }
+  }
+  return [...map.values()].sort((a,b) => a.start - b.start);
+}
+
+function theme(){
+  const t = shop.theme || {}, r = document.documentElement.style;
+  const col = v => !v ? null : v.startsWith("#") ? v : PALETTE[v];
+  if (col(t.c1)) r.setProperty("--c1", col(t.c1));
+  if (col(t.c2)) r.setProperty("--c2", col(t.c2));
+  if (col(t.c3)) r.setProperty("--c3", col(t.c3));
+  if (t.font) r.setProperty("--font", FONTS[t.font] || `"${t.font}",${FONTS.rounded}`);
+  if (t.radius) r.setProperty("--r", t.radius + "px");
+  document.documentElement.dataset.mode = t.mode || "auto";
+  document.querySelector('meta[name=theme-color]').content = col(t.c1) || "#7b5cff";
+  document.title = `Book with ${shop.name}`;
+}
+
+const STEPS = ["services","staff","time","details"];
+function render(){
+  const ini = shop.name.split(/\s+/).map(w => w[0]).join("").slice(0,2).toUpperCase();
+  $("#app").innerHTML = `
+  <div class="hero">
+    <div class="logo">${esc(ini)}</div>
+    <h1>${esc(shop.name)}</h1>
+    ${shop.tagline ? `<p class="tag">${esc(shop.tagline)}</p>` : ""}
+    <div class="meta">
+      ${shop.phone ? `<a class="pill" href="tel:${esc(shop.phone)}">📞 ${esc(shop.phone)}</a>` : ""}
+      ${shop.address ? `<a class="pill" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(shop.address)}">📍 ${esc(shop.address)}</a>` : ""}
+    </div>
+  </div>
+  ${shop.accepting ? `<div class="steps">${STEPS.map((_,i)=>`<b class="${i<=step?"on":""}"></b>`).join("")}</div>
+  <section id="s-services"><h2>Pick your services</h2><div class="list">${shop.services.map((s,i) => `
+    <div class="card opt ${sel.services.has(s.uid)?"sel":""}" data-svc="${s.uid}" style="animation-delay:${i*40}ms">
+      <div class="dot" style="background:${PALETTE[s.color]||"var(--c1)"}">${esc(s.name[0])}</div>
+      <div class="t"><b>${esc(s.name)}</b><span>${dur(s.minutes)}</span></div>
+      <div class="price">${money(+s.price)}</div><div class="check"></div></div>`).join("") || `<div class="card empty">No services listed yet.</div>`}</div></section>
+  <section id="s-staff"><h2>Who would you like?</h2><div class="list">
+    <div class="card opt ${sel.staff==="any"?"sel":""}" data-staff="any"><div class="dot" style="background:linear-gradient(135deg,var(--c1),var(--c2))">★</div>
+      <div class="t"><b>Anyone available</b><span>Soonest open time</span></div><div class="check"></div></div>
+    ${shop.staff.map((s,i) => `<div class="card opt ${sel.staff===s.uid?"sel":""}" data-staff="${s.uid}" style="animation-delay:${(i+1)*40}ms">
+      <div class="dot" style="background:${PALETTE[s.color]||"var(--c1)"}">${esc(s.name[0])}</div>
+      <div class="t"><b>${esc(s.name)}</b><span>${esc(s.role)}</span></div><div class="check"></div></div>`).join("")}
+  </div></section>
+  <section id="s-time"><h2>Pick a time</h2><div class="days" id="days"></div><div class="times" id="times"></div></section>
+  <section id="s-details"><h2>Your details</h2>
+    <div class="card sum" id="sum"></div>
+    <label for="nm">Name</label><input id="nm" autocomplete="name" maxlength="80" placeholder="Your name">
+    <label for="ph">Mobile number</label><input id="ph" type="tel" autocomplete="tel" maxlength="20" placeholder="(555) 123-4567">
+    <label for="em">Email (optional)</label><input id="em" type="email" autocomplete="email" maxlength="120">
+    <label for="nt">Anything we should know? (optional)</label><textarea id="nt" rows="3" maxlength="500"></textarea>
+    <p class="err" id="err"></p></section>`
+  : `<div class="card empty" style="margin-top:24px">${esc(shop.name)} isn't taking online bookings right now. ${shop.phone ? "Please call to book." : ""}</div>`}
+  <p class="foot">Booked with Da’DreamY Schedula</p>`;
+
+  document.querySelectorAll("[data-svc]").forEach(el => el.onclick = () => {
+    const id = el.dataset.svc; sel.services.has(id) ? sel.services.delete(id) : sel.services.add(id);
+    el.classList.toggle("sel"); sel.slot = null; nav();
+  });
+  document.querySelectorAll("[data-staff]").forEach(el => el.onclick = () => {
+    sel.staff = el.dataset.staff; sel.slot = null;
+    document.querySelectorAll("[data-staff]").forEach(x => x.classList.toggle("sel", x === el)); nav();
+  });
+  show();
+}
+
+function renderTimes(){
+  const ds = days();
+  if (!sel.day) sel.day = ds.find(d => slotsFor(d).length) || ds[0];
+  $("#days").innerHTML = ds.map((d,i) => { const n = slotsFor(d).length; return `
+    <div class="card day ${sel.day && d.noon.getTime()===sel.day.noon.getTime()?"sel":""} ${n?"":"none"}" data-day="${i}">
+      <small>${fmtDay(d.noon,{weekday:"short"})}</small><b>${d.d}</b><i>${n ? n + " open" : "full"}</i></div>`; }).join("");
+  document.querySelectorAll("[data-day]").forEach(el => el.onclick = () => { sel.day = ds[+el.dataset.day]; sel.slot = null; renderTimes(); nav(); });
+  const sl = slotsFor(sel.day);
+  $("#times").innerHTML = sl.length ? sl.map((s,i) => `<div class="card time ${sel.slot && +sel.slot.start===+s.start?"sel":""}" data-t="${i}" style="animation-delay:${i*18}ms">${fmtTime(s.start)}</div>`).join("")
+    : `<div class="card empty" style="grid-column:1/-1">No open times this day. Try another day.</div>`;
+  document.querySelectorAll("[data-t]").forEach(el => el.onclick = () => { sel.slot = sl[+el.dataset.t];
+    document.querySelectorAll("[data-t]").forEach(x => x.classList.toggle("sel", x === el)); nav(); });
+  $("#s-time .sel.day")?.scrollIntoView({inline:"center", block:"nearest", behavior:"smooth"});
+}
+
+function renderSummary(){
+  const st = shop.staff.find(s => s.uid === sel.slot.staff);
+  const names = shop.services.filter(s => sel.services.has(s.uid)).map(s => s.name).join(", ");
+  $("#sum").innerHTML = `
+    <div><span>Services</span><b>${esc(names)}</b></div>
+    <div><span>With</span><b>${esc(st?.name || "")}</b></div>
+    <div><span>When</span><b>${fmtDay(sel.slot.start,{weekday:"long",month:"short",day:"numeric"})} · ${fmtTime(sel.slot.start)}</b></div>
+    <div><span>Length</span><b>${dur(totalMinutes())}</b></div>
+    <div><span>Estimated price</span><b>${money(totalPrice())}</b></div>`;
+  const saved = JSON.parse(localStorage.getItem("schedula-me") || "{}");
+  for (const k of ["nm","ph","em"]) if (saved[k] && !$("#"+k).value) $("#"+k).value = saved[k];
+}
+
+function show(){
+  document.querySelectorAll("section").forEach(s => s.classList.remove("show"));
+  if (!shop.accepting){ $("#bar").hidden = true; return; }
+  $("#s-" + STEPS[step]).classList.add("show");
+  document.querySelectorAll(".steps b").forEach((b,i) => b.classList.toggle("on", i <= step));
+  if (STEPS[step] === "time") renderTimes();
+  if (STEPS[step] === "details") renderSummary();
+  $("#bar").hidden = false; nav();
+  window.scrollTo({top: step ? document.querySelector(".steps").offsetTop - 20 : 0, behavior:"smooth"});
+}
+function nav(){
+  $("#backBtn").style.display = step ? "" : "none";
+  const ok = [sel.services.size > 0, true, !!sel.slot, true][step];
+  $("#goBtn").disabled = !ok;
+  $("#goBtn").textContent = step === 3 ? "Book it" : step === 0 && sel.services.size ? `Continue · ${money(totalPrice())}` : "Continue";
+}
+$("#backBtn").onclick = () => { if (step) { step--; show(); } };
+$("#goBtn").onclick = async () => {
+  if (step < 3) { step++; show(); return; }
+  const nm = $("#nm").value.trim(), ph = $("#ph").value.trim(), em = $("#em").value.trim(), nt = $("#nt").value.trim();
+  if (nm.length < 2) return $("#err").textContent = "Please enter your name.";
+  if (ph.replace(/\D/g,"").length < 7) return $("#err").textContent = "Please enter your mobile number.";
+  $("#goBtn").disabled = true; $("#goBtn").textContent = "Booking…"; $("#err").textContent = "";
+  try{
+    await rpc("request_booking", {p_slug:slug, p_services:[...sel.services], p_staff:sel.slot.staff, p_start:sel.slot.start.toISOString(), p_name:nm, p_phone:ph, p_email:em, p_notes:nt});
+    localStorage.setItem("schedula-me", JSON.stringify({nm, ph, em}));
+    done(nm);
+  }catch(e){
+    $("#err").textContent = e.message; $("#goBtn").disabled = false; nav();
+    if (/taken/.test(e.message)) { shop = await rpc("public_shop", {p_slug:slug}) || shop; sel.slot = null; setTimeout(() => { step = 2; show(); }, 1400); }
+  }
+};
+
+function done(nm){
+  const st = shop.staff.find(s => s.uid === sel.slot.staff), start = sel.slot.start, end = new Date(+start + totalMinutes()*60000);
+  const names = shop.services.filter(s => sel.services.has(s.uid)).map(s => s.name).join(", ");
+  $("#bar").hidden = true;
+  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Schedula//Booking//EN\r\nBEGIN:VEVENT\r\nUID:${Date.now()}@schedula\r\nDTSTAMP:${iso(new Date())}\r\nDTSTART:${iso(start)}\r\nDTEND:${iso(end)}\r\nSUMMARY:${names} at ${shop.name}\r\nLOCATION:${shop.address||""}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+  $("#app").innerHTML = `<div class="done"><div class="burst"></div><h1>You're booked!</h1>
+    <p class="tag">${esc(nm.split(" ")[0])}, we'll see you ${fmtDay(start,{weekday:"long",month:"long",day:"numeric"})} at ${fmtTime(start)}.</p>
+    <div class="card sum" style="text-align:left;margin-top:22px">
+      <div><span>Services</span><b>${esc(names)}</b></div><div><span>With</span><b>${esc(st?.name||"")}</b></div>
+      <div><span>Shop</span><b>${esc(shop.name)}</b></div></div>
+    <div class="bar" style="position:static;background:none;padding:22px 0 0"><div class="in">
+      <a class="go" style="text-align:center;text-decoration:none" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="appointment.ics">Add to calendar</a></div></div>
+    ${shop.phone ? `<p class="tag" style="margin-top:18px">Need to change it? Call <a href="tel:${esc(shop.phone)}" style="color:var(--c1)">${esc(shop.phone)}</a></p>` : ""}
+    </div><p class="foot">Booked with Da’DreamY Schedula</p>`;
+  confetti();
+}
+const iso = d => d.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cs = getComputedStyle(document.documentElement), cols = ["--c1","--c2","--c3"].map(v => cs.getPropertyValue(v));
+  for (let i = 0; i < 70; i++){ const c = document.createElement("i"); c.className = "conf";
+    c.style.cssText = `left:${Math.random()*100}vw;background:${cols[i%3]};animation-duration:${1.8+Math.random()*1.8}s;animation-delay:${Math.random()*.4}s`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 4200); }
+}
+
+(async () => {
+  if (!slug){ $("#app").innerHTML = `<div class="card empty" style="margin-top:60px">This booking link is missing the shop name. Ask the shop for their link.</div>`; return; }
+  try{
+    shop = await rpc("public_shop", {p_slug: slug});
+    if (!shop) throw new Error("We couldn't find that shop. Check the link and try again.");
+    shop.services.forEach(s => s.uid = String(s.uid)); shop.staff.forEach(s => s.uid = String(s.uid));
+    theme(); render();
+  }catch(e){ $("#app").innerHTML = `<div class="card empty" style="margin-top:60px">${esc(e.message)}</div>`; }
+})();
+</script>
+</body>
+</html>
