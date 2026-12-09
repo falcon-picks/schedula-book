@@ -76,6 +76,7 @@ h1{font-size:34px;margin:0;letter-spacing:-.02em;line-height:1.05}
 .team{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
 .team::-webkit-scrollbar{display:none}
 .member{flex:none;width:200px;padding:16px;text-align:center}
+a.member{color:inherit;text-decoration:none;display:block}.member .go2{display:block;margin-top:10px;font-size:12px;color:var(--c1);font-weight:600}
 .avatar{width:84px;height:84px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;overflow:hidden;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .member b{display:block}.member small{color:var(--sub)}.member p{font-size:13px;color:var(--sub);line-height:1.45;margin:8px 0 0}
@@ -183,7 +184,19 @@ const dur = m => m >= 60 ? `${Math.floor(m/60)} hr${m%60 ? " " + m%60 + " min" :
 const img = u => typeof u === "string" && u.startsWith(MEDIA) && !/["'<>\s]/.test(u) ? u : "";
 const handle = h => String(h ?? "").trim().replace(/^@/, "").replace(/^\$/, "").replace(/[^\w.\-]/g, "").slice(0, 60);
 
-let shop, P = {}, step = 0, sel = {services: new Set(), staff: "any", day: null, slot: null};
+let shop, P = {}, PG = {}, ME = null, step = 0, sel = {services: new Set(), staff: "any", day: null, slot: null};
+const WITH = (new URLSearchParams(location.search).get("with") || "").toLowerCase();
+const nameKey = n => String(n || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "").slice(0, 30);
+// One person's own page (photo, bio, work, prices…), falling back to what the shop's page says about them.
+function person(s){
+  const T = (P.team || {})[s.uid] || {}, g = PG[s.uid] || {};
+  return {bio: g.bio || T.bio || "", photo: img(g.photo || T.photo), headline: g.headline || "", gallery: (g.gallery || []).map(img).filter(Boolean),
+          socials: g.socials || {}, pay: g.pay || {}, direct: !!g.direct, prices: g.prices || {}, skip: new Set((g.skip || []).map(String))};
+}
+const pageLink = s => `?shop=${encodeURIComponent(slug)}&with=${encodeURIComponent(nameKey(s.name))}`;
+const chosenStaff = () => sel.slot?.staff || (sel.staff !== "any" ? sel.staff : null);
+function priceOf(svc, uid){ const v = uid ? person({uid}).prices[svc.uid] : undefined; return v != null && isFinite(+v) ? +v : +svc.price; }
+const canDo = st => ![...sel.services].some(id => person(st).skip.has(id));
 
 async function rpc(fn, body){
   const r = await fetch(API + fn, {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify(body)});
@@ -206,7 +219,7 @@ const fmtDay = (d, o) => d.toLocaleDateString([], {timeZone: shop.timezone, ...o
 const hourLabel = h => { const d = new Date(2000,0,1,Math.floor(h),Math.round((h%1)*60)); return d.toLocaleTimeString([], {hour:"numeric", minute: h % 1 ? "2-digit" : undefined}); };
 
 function totalMinutes(){ let m = 0; for (const s of shop.services) if (sel.services.has(s.uid)) m += s.minutes + (s.buffer||0); return m; }
-function totalPrice(){ let p = 0; for (const s of shop.services) if (sel.services.has(s.uid)) p += +s.price; return p; }
+function totalPrice(){ const who = chosenStaff(); let p = 0; for (const s of shop.services) if (sel.services.has(s.uid)) p += priceOf(s, who); return p; }
 
 function days(){
   const out = [], now = new Date(), p = parts(now, shop.timezone);
@@ -223,7 +236,7 @@ function slotsFor(day){
   const key = `${day.noon.getTime()}|${need}|${sel.staff}`;
   if (SLOTS.has(key)) return SLOTS.get(key);
   const earliest = Date.now() + shop.lead_minutes*60000;
-  const team = sel.staff === "any" ? shop.staff : shop.staff.filter(s => s.uid === sel.staff);
+  const team = (sel.staff === "any" ? shop.staff : shop.staff.filter(s => s.uid === sel.staff)).filter(canDo);
   const map = new Map();
   for (const st of team){
     if (!st.work_days.includes(day.dow)) continue;
@@ -251,7 +264,7 @@ function theme(){
   const lum = h => { const v = parseInt((h||"#7b5cff").slice(1),16); return (0.2126*(v>>16&255)+0.7152*(v>>8&255)+0.0722*(v&255))/255; };
   if ((lum(col(t.c1)) + lum(col(t.c2)))/2 > 0.62) r.setProperty("--on", "#1f170d");
   document.querySelector('meta[name=theme-color]').content = col(t.c1) || "#7b5cff";
-  document.title = `${shop.name} · Book online`;
+  document.title = ME ? `${ME.name} at ${shop.name} · Book online` : `${shop.name} · Book online`;
 }
 
 // ---------- the home page ----------
@@ -276,8 +289,9 @@ const PAY = {
   cash:{label:"Cash", logo:"💵", color:"#2e9d5b", sub:v=>"Pay at the shop"},
   card:{label:"Card", logo:"💳", color:"#555", sub:v=>"Pay at the shop"},
 };
-function payList(){
-  const p = P.pay || {}, out = [];
+function payList(uid){
+  const me = uid ? person({uid}) : null;
+  const p = me?.direct ? {...P.pay, paypal: me.pay.paypal, venmo: me.pay.venmo, cashapp: me.pay.cashapp, zelle: me.pay.zelle, applecash: me.pay.applecash} : (P.pay || {}), out = [];
   for (const k of ["applepay","paypal","venmo","cashapp","zelle","applecash","card","cash"]){
     let v = p[k]; if (!v) continue;
     if (k === "zelle" || k === "applecash") v = String(v).trim().slice(0, 80);
@@ -287,8 +301,8 @@ function payList(){
   }
   return out;
 }
-function payButtons(amount, note, onlineOnly){
-  return payList().filter(([k]) => !onlineOnly || !["applepay","card","cash"].includes(k)).map(([k, v]) => { const m = PAY[k], href = m.url ? m.url(v, amount, note) : null;
+function payButtons(amount, note, onlineOnly, uid){
+  return payList(uid).filter(([k]) => !onlineOnly || !["applepay","card","cash"].includes(k)).map(([k, v]) => { const m = PAY[k], href = m.url ? m.url(v, amount, note) : null;
     return `<${href ? `a href="${esc(href)}" target="_blank" rel="noopener"` : `div data-copy="${m.copy ? esc(v) : ""}"`} class="card pay">
       <div class="lg" style="background:${m.color}">${m.logo}</div>
       <div class="t"><b>${m.label}${amount && href ? " · " + money(amount) : ""}</b><span>${esc(m.sub(v))}</span></div>
@@ -304,7 +318,40 @@ function hoursRows(){
   }).join("");
 }
 const DEFAULT_ORDER = ["promo","about","menu","gallery","team","highlights","reviews","hours","pay","social","location"];
+function myServices(){ return ME ? shop.services.filter(s => !person(ME).skip.has(s.uid)) : shop.services; }
+function personalHTML(){
+  const me = person(ME), cover = me.gallery[0] || img(P.cover), logo = img(P.logo);
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const today = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(parts(new Date(), shop.timezone).weekday);
+  const hours = days.map((n, i) => `<div class="${i === today ? "today" : ""}"><span>${n}</span><span>${ME.work_days.includes(i + 1) ? `${hourLabel(ME.start_hour)} – ${hourLabel(ME.end_hour)}` : "Off"}</span></div>`).join("");
+  const soc = me.socials, links = Object.keys(SOCIAL).filter(k => handle(soc[k])).map(k => `<a class="soc" style="background:${SOCIAL[k].color}" target="_blank" rel="noopener" href="${esc(SOCIAL[k].url(handle(soc[k])))}">${SOCIAL[k].label}</a>`);
+  const web = /^https:\/\/[^\s"'<>]+$/.test(soc.website || "") ? `<a class="soc" style="background:linear-gradient(120deg,var(--c1),var(--c2))" target="_blank" rel="noopener" href="${esc(soc.website)}">Website</a>` : "";
+  const pays = payButtons(0, "", false, ME.uid);
+  return `
+  <div class="cover">${cover ? `<img class="bg" src="${cover}" alt="">` : ""}
+    <div class="in">
+      <div class="logo" style="border-radius:50%;background:${PALETTE[ME.color]||"var(--c1)"}">${me.photo ? `<img src="${me.photo}" alt="">` : esc(ME.name[0])}</div>
+      <h1>${esc(ME.name)}</h1>
+      <p class="tag">${esc(me.headline || ME.role)} · ${esc(shop.name)}</p>
+      <div class="meta">
+        ${shop.phone ? `<a class="pill" href="tel:${esc(shop.phone)}">📞 ${esc(shop.phone)}</a>` : ""}
+        ${shop.address ? `<a class="pill" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${encodeURIComponent(shop.address)}">📍 ${esc(shop.address)}</a>` : ""}
+      </div>
+      ${shop.accepting ? `<button class="cta" id="heroBook">Book with ${esc(ME.name)} →</button>` : ""}
+    </div>
+  </div>
+  ${shop.accepting ? "" : `<div class="card empty" style="margin-top:18px">${esc(shop.name)} isn't taking online bookings right now. ${shop.phone ? "Please call to book." : ""}</div>`}
+  ${me.bio ? `<div class="block reveal"><h2>About ${esc(ME.name)}</h2><div class="card about">${esc(me.bio)}</div></div>` : ""}
+  ${shop.accepting && myServices().length ? `<div class="block reveal"><h2>Services</h2><div class="card menu">${myServices().map(s =>
+      `<div class="row" data-start="${s.uid}"><div><b>${esc(s.name)}</b><br><span>${dur(s.minutes)}</span></div><b>${money(priceOf(s, ME.uid))}</b></div>`).join("")}</div></div>` : ""}
+  ${me.gallery.length ? `<div class="block reveal"><h2>My work</h2><div class="gallery">${me.gallery.map(u => `<img loading="lazy" src="${u}" alt="">`).join("")}</div></div>` : ""}
+  <div class="block reveal"><h2>When I'm in</h2><div class="card hours">${hours}</div></div>
+  ${pays ? `<div class="block reveal"><h2>Ways to pay</h2><div class="pays">${pays}</div></div>` : ""}
+  ${links.length || web ? `<div class="block reveal"><h2>Follow ${esc(ME.name)}</h2><div class="socials">${links.join("")}${web}</div></div>` : ""}
+  <div class="block reveal"><a class="card pay" href="?shop=${encodeURIComponent(slug)}"><div class="lg" style="background:linear-gradient(135deg,var(--c1),var(--c2))">${logo ? `<img src="${logo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">` : "★"}</div><div class="t"><b>${esc(shop.name)}</b><span>See the whole team</span></div><span class="go2">›</span></a></div>`;
+}
 function homeHTML(){
+  if (ME) return personalHTML();
   const ini = shop.name.split(/\s+/).map(w => w[0]).join("").slice(0,2).toUpperCase();
   const L = P.layout || {}, hidden = new Set(L.hidden || []);
   const cover = img(P.cover), logo = img(P.logo);
@@ -317,8 +364,9 @@ function homeHTML(){
     menu: () => shop.services.length && shop.accepting ? `<div class="block reveal"><h2>${esc(L.menuTitle || "Services")}</h2><div class="card menu">${shop.services.map(s =>
       `<div class="row" data-start="${s.uid}"><div><b>${esc(s.name)}</b><br><span>${dur(s.minutes)}</span></div><b>${money(+s.price)}</b></div>`).join("")}</div></div>` : "",
     gallery: () => { const g = (P.gallery || []).map(img).filter(Boolean); return g.length ? `<div class="block reveal"><h2>${esc(L.galleryTitle || "Our work")}</h2><div class="gallery">${g.map(u => `<img loading="lazy" src="${u}" alt="">`).join("")}</div></div>` : ""; },
-    team: () => { const T = P.team || {}; const people = shop.staff.filter(s => T[s.uid]?.bio || img(T[s.uid]?.photo)); return people.length ? `<div class="block reveal"><h2>Meet the team</h2><div class="team">${people.map(s => { const ph = img(T[s.uid]?.photo);
-      return `<div class="card member"><div class="avatar" style="background:${PALETTE[s.color]||"var(--c1)"}">${ph ? `<img src="${ph}" alt="">` : esc(s.name[0])}</div><b>${esc(s.name)}</b><small>${esc(s.role)}</small>${T[s.uid]?.bio ? `<p>${esc(T[s.uid].bio)}</p>` : ""}</div>`; }).join("")}</div></div>` : ""; },
+    team: () => { const people = shop.staff; return people.length > 1 ? `<div class="block reveal"><h2>Meet the team</h2><div class="team">${people.map(s => { const ph = person(s).photo;
+      const me = person(s);
+      return `<a class="card member" href="${pageLink(s)}"><div class="avatar" style="background:${PALETTE[s.color]||"var(--c1)"}">${ph ? `<img src="${ph}" alt="">` : esc(s.name[0])}</div><b>${esc(s.name)}</b><small>${esc(me.headline || s.role)}</small>${me.bio ? `<p>${esc(me.bio)}</p>` : ""}<span class="go2">See ${esc(s.name)}'s page ›</span></a>`; }).join("")}</div></div>` : ""; },
     highlights: () => { const h = (P.highlights || []).filter(x => x && (x.title || x.text)).slice(0, 8); return h.length ? `<div class="block reveal"><h2>${esc(L.highlightsTitle || "Why clients love us")}</h2><div class="grid2">${h.map(x => `<div class="card hl"><div class="e">${esc(x.emoji || "✨")}</div><b>${esc(x.title)}</b><span>${esc(x.text)}</span></div>`).join("")}</div></div>` : ""; },
     reviews: () => revs.length ? `<div class="block reveal"><h2>What clients say</h2><div class="grid2">${revs.map(r => `<div class="card review"><div class="stars">${starStr(Math.max(1, Math.min(5, +r.stars || 5)))}</div><p>“${esc(r.text)}”</p><small>— ${esc(r.name || "A happy client")}</small></div>`).join("")}</div></div>` : "",
     hours: () => shop.staff.length ? `<div class="block reveal"><h2>Hours</h2><div class="card hours">${hoursRows()}</div></div>` : "",
@@ -354,18 +402,18 @@ function render(){
   $("#app").innerHTML = `
   <section id="s-home">${homeHTML()}</section>
   <div id="booking" hidden>
-    <div class="mini"><div class="logo">${logo ? `<img src="${logo}" alt="">` : esc(ini)}</div><b>${esc(shop.name)}</b></div>
+    <div class="mini"><div class="logo">${ME && person(ME).photo ? `<img src="${person(ME).photo}" alt="">` : logo ? `<img src="${logo}" alt="">` : esc(ini)}</div><b>${esc(ME ? `${ME.name} · ${shop.name}` : shop.name)}</b></div>
     <div class="steps">${STEPS.slice(1).map(() => `<b></b>`).join("")}</div>
   </div>
-  <section id="s-services"><h2>Pick your services</h2><div class="list">${shop.services.map((s,i) => `
+  <section id="s-services"><h2>Pick your services</h2><div class="list">${myServices().map((s,i) => `
     <div class="card opt ${sel.services.has(s.uid)?"sel":""}" data-svc="${s.uid}" style="animation-delay:${i*40}ms">
       <div class="dot" style="background:${PALETTE[s.color]||"var(--c1)"}">${esc(s.name[0])}</div>
       <div class="t"><b>${esc(s.name)}</b><span>${dur(s.minutes)}</span></div>
-      <div class="price">${money(+s.price)}</div><div class="check"></div></div>`).join("") || `<div class="card empty">No services listed yet.</div>`}</div></section>
+      <div class="price">${money(priceOf(s, ME?.uid))}</div><div class="check"></div></div>`).join("") || `<div class="card empty">No services listed yet.</div>`}</div></section>
   <section id="s-staff"><h2>Who would you like?</h2><div class="list">
     <div class="card opt ${sel.staff==="any"?"sel":""}" data-staff="any"><div class="dot" style="background:linear-gradient(135deg,var(--c1),var(--c2))">★</div>
       <div class="t"><b>Anyone available</b><span>Soonest open time</span></div><div class="check"></div></div>
-    ${shop.staff.map((s,i) => { const ph = img(T[s.uid]?.photo); return `<div class="card opt ${sel.staff===s.uid?"sel":""}" data-staff="${s.uid}" style="animation-delay:${(i+1)*40}ms">
+    ${shop.staff.map((s,i) => { const ph = person(s).photo; return `<div class="card opt ${sel.staff===s.uid?"sel":""}" data-staff="${s.uid}" style="animation-delay:${(i+1)*40}ms">
       <div class="dot" style="background:${PALETTE[s.color]||"var(--c1)"};border-radius:50%">${ph ? `<img src="${ph}" alt="">` : esc(s.name[0])}</div>
       <div class="t"><b>${esc(s.name)}</b><span>${esc(s.role)}</span></div><div class="check"></div></div>`; }).join("")}
   </div></section>
@@ -431,7 +479,7 @@ function renderSummary(){
     <div><span>When</span><b>${fmtDay(sel.slot.start,{weekday:"long",month:"short",day:"numeric"})} · ${fmtTime(sel.slot.start)}</b></div>
     <div><span>Length</span><b>${dur(totalMinutes())}</b></div>
     <div><span>Estimated price</span><b>${money(totalPrice())}</b></div>
-    ${dep > 0 && payList().some(([k]) => !["applepay","card","cash"].includes(k)) ? `<div><span>Deposit</span><b>${money(dep)}</b></div>` : ""}`;
+    ${dep > 0 && payList(st?.uid).some(([k]) => !["applepay","card","cash"].includes(k)) ? `<div><span>Deposit</span><b>${money(dep)}</b></div>` : ""}`;
   const saved = JSON.parse(localStorage.getItem("schedula-me") || "{}");
   for (const k of ["nm","ph","em"]) if (saved[k] && !$("#"+k).value) $("#"+k).value = saved[k];
 }
@@ -449,12 +497,14 @@ function show(){
 function nav(){
   $("#backBtn").style.display = step ? "" : "none";
   const ok = [true, sel.services.size > 0, true, !!sel.slot, true][step];
+  document.querySelectorAll("[data-staff]").forEach(el => { const u = el.dataset.staff; el.hidden = u !== "any" && !canDo({uid: u}); });
   $("#goBtn").disabled = !ok;
   $("#goBtn").textContent = step === 0 ? (P.layout?.cta || "Book now") : step === 4 ? "Book it" : step === 1 && sel.services.size ? `Continue · ${money(totalPrice())}` : "Continue";
 }
-$("#backBtn").onclick = () => { if (step) { step--; show(); } };
+$("#backBtn").onclick = () => { if (step) { step -= (ME && step === 3) ? 2 : 1; show(); } };
 $("#goBtn").onclick = async () => {
-  if (step < 4) { step++; show(); return; }
+  if (step === 1 && sel.staff !== "any" && !canDo({uid: sel.staff})) sel.staff = "any";
+  if (step < 4) { step += (ME && step === 1) ? 2 : 1; show(); return; }
   const nm = $("#nm").value.trim(), ph = $("#ph").value.trim(), em = $("#em").value.trim(), nt = $("#nt").value.trim();
   if (nm.length < 2) return $("#err").textContent = "Please enter your name.";
   if (ph.replace(/\D/g,"").length < 7) return $("#err").textContent = "Please enter your mobile number.";
@@ -472,7 +522,7 @@ $("#goBtn").onclick = async () => {
 function done(nm){
   const st = shop.staff.find(s => s.uid === sel.slot.staff), start = sel.slot.start, end = new Date(+start + totalMinutes()*60000);
   const names = shop.services.filter(s => sel.services.has(s.uid)).map(s => s.name).join(", ");
-  const dep = +(P.pay?.deposit || 0), pays = payList().filter(([k]) => !["applepay","card","cash"].includes(k)).length;
+  const dep = +(P.pay?.deposit || 0), pays = payList(st?.uid).filter(([k]) => !["applepay","card","cash"].includes(k)).length;
   const amount = dep > 0 ? dep : totalPrice();
   $("#bar").hidden = true;
   const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Schedula//Booking//EN\r\nBEGIN:VEVENT\r\nUID:${Date.now()}@schedula\r\nDTSTAMP:${iso(new Date())}\r\nDTSTART:${iso(start)}\r\nDTEND:${iso(end)}\r\nSUMMARY:${names} at ${shop.name}\r\nLOCATION:${shop.address||""}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
@@ -483,7 +533,7 @@ function done(nm){
       <div><span>Shop</span><b>${esc(shop.name)}</b></div></div>
     <div style="display:flex;padding-top:18px"><a class="go" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="appointment.ics">Add to calendar</a></div>
     ${pays && (dep > 0 || P.pay?.askOnDone) ? `<div style="text-align:left;margin-top:26px"><h2 style="margin-top:0">${dep > 0 ? `Pay your ${money(dep)} deposit` : "Pay ahead (optional)"}</h2>
-      <div class="pays">${payButtons(amount, `${names} · ${fmtDay(start,{month:"short",day:"numeric"})}`, true)}</div>${P.pay?.note ? `<p class="note">${esc(P.pay.note)}</p>` : ""}</div>` : ""}
+      <div class="pays">${payButtons(amount, `${names} · ${fmtDay(start,{month:"short",day:"numeric"})}`, true, st?.uid)}</div>${P.pay?.note ? `<p class="note">${esc(P.pay.note)}</p>` : ""}</div>` : ""}
     ${shop.phone ? `<p class="tag" style="margin-top:18px;color:var(--sub)">Need to change it? Call <a href="tel:${esc(shop.phone)}" style="color:var(--c1)">${esc(shop.phone)}</a></p>` : ""}
     </div><p class="foot">Booked with Da’DreamY Schedula</p>`;
   wireExtras($("#app"));
@@ -503,7 +553,9 @@ async function load(){
   if (!shop) throw new Error("We couldn't find that shop. Check the link and try again.");
   shop.services.forEach(s => s.uid = String(s.uid)); shop.staff.forEach(s => s.uid = String(s.uid));
   shop.busyMs = shop.busy.map(b => ({staff: String(b.staff), s: +new Date(b.start), e: +new Date(b.end)}));
-  P = shop.profile || {}; SLOTS.clear();
+  P = shop.profile || {}; PG = shop.pages || {}; SLOTS.clear();
+  ME = WITH ? shop.staff.find(s => s.uid === WITH || nameKey(s.name) === WITH) || null : null;
+  if (ME) sel.staff = ME.uid;
 }
 (async () => {
   if (!slug){ $("#app").innerHTML = `<div class="card empty" style="margin-top:60px">This booking link is missing the shop name. Ask the shop for their link.</div>`; return; }
